@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLoad, values } from "@/components/useLoad";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import ServiceCard from "@/components/ServiceCard";
 
 const categories = ["Smartphone", "Laptop & PC", "AC", "Refrigerator", "TV", "Washing Machine", "Electrical"];
@@ -106,5 +107,5 @@ function List() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<div className="container browse-wrap loading-inline">Loading services…</div>}><List /></Suspense>;
+  return <Suspense fallback={<div className="container browse-wrap"><LoadingSkeleton variant="services" /></div>}><List /></Suspense>;
 }

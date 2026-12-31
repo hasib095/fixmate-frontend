@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLoad, values } from "@/components/useLoad";
 import { api } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Link from "next/link";
 export default function Page() {
   const { id } = useParams();
@@ -16,7 +17,7 @@ export default function Page() {
   const today = new Date();
   const minimumDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
-  if (!service && result.loading) return <div className="container browse-wrap loading-inline">Loading service details…</div>;
+  if (!service && result.loading) return <div className="container browse-wrap"><LoadingSkeleton variant="detail" /></div>;
   if (!service) return <div className="container not-found"><div className="not-found-art">⌕</div><span className="eyebrow">Service unavailable</span><h1 style={{ margin: "12px 0" }}>We couldn't find that repair</h1><p style={{ marginBottom: 22, color: "var(--muted)" }}>{result.error || "This service may have been removed or is no longer available."}</p><Link className="button" href="/services">Browse available services</Link></div>;
 
   async function submit(e) {
@@ -50,7 +51,9 @@ export default function Page() {
       <aside className="booking-panel">
         <span className="eyebrow">A local repair specialist</span>
         <p className="booking-price">${service.basePrice} <small>starting price</small></p>
-        <div className="technician-box"><span className="technician-avatar">{service.technicianName?.trim()?.[0]?.toUpperCase() || "T"}</span><div><strong>{service.technicianName}</strong><span>FixMate technician · {service.serviceArea}</span></div></div>
+        <div className="technician-box">{service.technicianImage
+          ? <img alt={`${service.technicianName || "Technician"} profile photo`} className="technician-avatar" loading="lazy" src={service.technicianImage} />
+          : <span aria-hidden="true" className="technician-avatar">{service.technicianName?.trim()?.[0]?.toUpperCase() || "T"}</span>}<div><strong>{service.technicianName}</strong><span>FixMate technician · {service.serviceArea}</span></div></div>
         {!session && !isPending ? (
           <><p style={{ marginBottom: 15, color: "var(--muted)", fontSize: 13 }}>Sign in as a customer to request this repair.</p><Link className="button" href={`/sign-in?next=${encodeURIComponent(`/services/${id}`)}`}>Sign in to request</Link></>
         ) : isPending ? <p className="loading-inline">Checking your account…</p>

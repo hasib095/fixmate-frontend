@@ -1,6 +1,17 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 export default function Page() {
+  const notified = useRef(false);
+  useEffect(() => {
+    if (notified.current) return;
+    notified.current = true;
+    toast.info("Checkout was cancelled. No payment was taken.");
+  }, []);
+
   return (
     <section className="container">
       <div className="payment-panel">

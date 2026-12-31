@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { values } from "./useLoad";
 
 export default function AuthForm({ signup }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const { data: session, isPending } = authClient.useSession();
@@ -12,8 +15,8 @@ export default function AuthForm({ signup }) {
     if (isPending || !session) return;
     const next = !signup ? new URLSearchParams(location.search).get("next") : null;
     const target = next ? new URL(next, location.origin) : null;
-    location.href = target?.origin === location.origin ? `${target.pathname}${target.search}${target.hash}` : "/dashboard";
-  }, [session, isPending, signup]);
+    router.replace(target?.origin === location.origin ? `${target.pathname}${target.search}${target.hash}` : "/dashboard");
+  }, [router, session, isPending, signup]);
 
   async function submit(e) {
     e.preventDefault();
@@ -21,7 +24,9 @@ export default function AuthForm({ signup }) {
     setError("");
 
     if (signup && !/(?=.*[a-z])(?=.*[A-Z]).{6,}/.test(v.password)) {
-      setError("Use at least 6 characters, including uppercase and lowercase letters.");
+      const message = "Use at least 6 characters, including uppercase and lowercase letters.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -30,14 +35,18 @@ export default function AuthForm({ signup }) {
       const result = await (signup ? authClient.signUp.email(v) : authClient.signIn.email(v));
       if (result.error) {
         setError(result.error.message);
+        toast.error(result.error.message);
         return;
       }
 
       const next = new URLSearchParams(location.search).get("next");
       const target = next ? new URL(next, location.origin) : null;
-      location.href = !signup && target?.origin === location.origin ? `${target.pathname}${target.search}${target.hash}` : "/dashboard";
+      toast.success(signup ? "Your FixMate account is ready." : "You’re signed in.");
+      router.replace(!signup && target?.origin === location.origin ? `${target.pathname}${target.search}${target.hash}` : "/dashboard");
     } catch (err) {
-      setError(err.message || "We couldn't complete your request. Please try again.");
+      const message = err.message || "We couldn't complete your request. Please try again.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
